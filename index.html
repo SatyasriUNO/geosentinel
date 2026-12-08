@@ -554,7 +554,7 @@ const CMP=[['Own ground sensors where there are none (CanSat)','no','no','yes'],
 const W={yes:'Yes',no:'No',part:'Partly'};
 $('#cmpb').innerHTML=CMP.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${v}">${W[v]}</td>`).join('')}</tr>`).join('');
 /* ---------- team ---------- */
-const TDEF=[['Devils','Team lead · ML and systems','Owns the GeoRisk model, cascade engine and edge deployment.'],['Teammate two','Geospatial and remote sensing','Builds the Earth Engine pipeline and GeoVision change detection.'],['Teammate three','Full-stack and dashboard','Builds the FastAPI backend, Leaflet dashboard and alert service.'],['Teammate four','Research and pitch','Leads domain research, field validation plan and the final pitch.']];
+const TDEF=[['Shreya Upadhyay','Team lead · ML and systems','Owns the GeoRisk model, cascade engine and edge deployment.'],['Riddhima Utreja','Geospatial and remote sensing','Builds the Earth Engine pipeline and GeoVision change detection.'],['Gouri Vast','Full-stack and dashboard','Builds the FastAPI backend, Leaflet dashboard and alert service.']];
 let team=TDEF.map(t=>[...t]);try{const s=JSON.parse(localStorage.getItem('gs-team')||'null');if(Array.isArray(s)&&s.length===4)team=s}catch(e){}
 const ini=n=>(String(n).trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2)||'?').toUpperCase();
 $('#team').innerHTML=team.map((m,i)=>`<div class="card mem rv"><div class="av" id="av${i}"></div><h3 contenteditable="true" spellcheck="false" data-i="${i}" data-f="0"></h3><p class="kick" style="margin:6px 0" contenteditable="true" data-i="${i}" data-f="1"></p><p class="mut" contenteditable="true" data-i="${i}" data-f="2"></p></div>`).join('');
