@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoSentinel · Live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237fd19b' stroke-width='2.5'/%3E%3Cpath d='M16 16L27 9' stroke='%23ff5a36' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff5a36'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="map" aria-label="Risk map"></div>
+
+<header class="top glass">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#7fd19b" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#7fd19b" stroke-width="1.4" opacity=".55"/><path class="sweep" d="M16 16L27 9" stroke="#ff5a36" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="#ff5a36"/></svg>
+    <div><b>GeoSentinel</b><span>Seeing risks before they become disasters</span></div>
+  </div>
+  <nav class="seg" id="regions" aria-label="Region"></nav>
+  <nav class="seg" id="modes" aria-label="Mode"></nav>
+  <div class="live" id="liveBadge"><i></i><span id="liveText">LIVE</span><span id="radarTime" class="mut"></span><time id="clock"></time></div>
+</header>
+
+<aside class="panel left glass" id="left">
+  <div class="alert" id="alert"><div class="lvl" id="alertLvl">—</div><div><b id="alertHead">Loading…</b><small id="alertSub"></small></div></div>
+  <div class="lead" id="lead" hidden></div>
+  <div class="kpis" id="kpis"></div>
+  <section>
+    <div class="sh"><h3>Rainfall</h3><span id="rainTotal" class="mut"></span></div>
+    <svg id="chart" aria-label="Hourly rainfall: past 48 hours and next 72 hours"></svg>
+    <div class="legend"><span><i style="background:#58677a"></i>Past 48 h</span><span><i class="fut"></i>Next 72 h</span><span><i style="background:#ff8a3d;height:3px"></i>Cumulative</span></div>
+  </section>
+  <section>
+    <div class="sh"><h3>Reliability checks</h3><span class="mut" id="chkNote">3 independent methods</span></div>
+    <div class="chk" id="checks"></div>
+    <svg id="ensChart" aria-label="Ensemble: high-risk area, 10th to 90th percentile"></svg>
+  </section>
+  <section class="grow">
+    <div class="sh"><h3>Recommended actions</h3></div>
+    <ol id="actions" class="acts"></ol>
+  </section>
+</aside>
+
+<aside class="panel right glass" id="right">
+  <section id="wx"></section>
+  <section class="grow">
+    <div class="sh"><h3 id="placesHead">Hospital access by place</h3><span class="mut" id="placesNote"></span></div>
+    <ul id="places" class="places"></ul>
+  </section>
+  <section>
+    <div class="sh"><h3>CanSat probes</h3><span class="mut" id="probeNote">drone-dropped ground sensors</span></div>
+    <div class="btnrow"><button class="tg" id="deployBtn" type="button">Deploy CanSat</button><button class="ghost" id="demoBtn" type="button" title="Streams simulated hardware packets in real time">Sensor demo</button></div>
+    <div class="btnrow"><a class="ghost" href="/cansat" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">View 3D model</a><button class="ghost" id="clearProbes" type="button">Clear</button></div>
+    <ul id="probes" class="probes"></ul>
+  </section>
+  <section>
+    <div class="sh"><h3>Map layers</h3></div>
+    <div class="chips" id="bases"></div>
+    <div class="chips" id="overlays"></div>
+    <div class="btnrow"><button class="ghost" id="previewBtn" type="button">Alert preview</button><button class="tg" id="tgBtn" type="button">Send alert to phone</button></div>
+  </section>
+</aside>
+
+<footer class="timeline glass">
+  <button id="play" class="play" aria-label="Play timeline">▶</button>
+  <div class="tl">
+    <div class="tlhead"><b id="hourLabel">+0 h</b><span id="timeLabel"></span><span id="eventLabel" class="ev"></span></div>
+    <div class="track"><div id="lvlStrip" class="strip"></div><input type="range" id="hour" min="0" max="72" value="0" aria-label="Hours ahead"></div>
+  </div>
+  <label class="mult">Rain ×<output id="multOut">1.0</output><input type="range" id="mult" min="0.5" max="3" step="0.1" value="1" aria-label="Rain multiplier for what-if"></label>
+</footer>
+
+<div class="hud glass" id="hud" hidden>
+  <div class="hudh"><b id="hudTitle">CanSat</b><span id="hudPhase" class="phase">DESCENT</span></div>
+  <div class="hudalt"><b id="hudAlt">0</b><span id="hudAltU">m above ground</span></div>
+  <svg id="hudChart" viewBox="0 0 300 56" preserveAspectRatio="none" aria-label="Altitude during descent"></svg>
+  <div class="hudgrid" id="hudGrid"></div>
+  <p class="verdict" id="hudVerdict"></p>
+  <div class="kf" id="hudKf"></div>
+</div>
+<div class="modal" id="modal" hidden><div class="box glass" role="dialog" aria-label="Alert preview">
+  <div class="sh"><h3>Alert preview</h3><button class="ghost" id="modalClose" type="button">Close</button></div>
+  <div class="seg" id="langs"></div>
+  <pre id="alertTxt"></pre>
+  <div class="btnrow"><button class="ghost" id="copyAlert" type="button">Copy text</button><button class="tg" id="sendAlert2" type="button">Send all languages to Telegram</button></div>
+  <p class="mut">Machine-composed in English, the local language and Hindi. Have a native speaker check wording before real use.</p>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="loader"><div class="radar"><i></i></div><p>Loading terrain, roads and rainfall…</p></div>
+<div id="fatal" hidden></div>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

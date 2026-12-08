@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoSentinel Probe · CAD review</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>html,body{height:100%;margin:0;background:#06110d;overflow:hidden}#cad{position:fixed;inset:10px}
+.back{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:5;color:#cfe3d7;font:600 13px Barlow;background:rgba(8,19,15,.8);border:1px solid rgba(127,209,155,.3);border-radius:999px;padding:6px 14px;text-decoration:none}</style>
+<script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.min.js","three/addons/":"/static/vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="back" href="/">← Back to the live dashboard</a>
+<div id="cad"></div>
+<script type="module">
+import { mountCanSat } from '/static/cansat3d.js';
+window.cad = mountCanSat(document.getElementById('cad'), {preserve: true});
+</script>
+</body>
+</html>
