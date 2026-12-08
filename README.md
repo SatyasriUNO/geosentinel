@@ -1,5 +1,7 @@
 # GeoSentinel
 
+Simulation Website: https://helios-five-blue.vercel.app/
+
 **Seeing risks before they become disasters.**
 
 GeoSentinel is a live geospatial early-warning dashboard. It combines real terrain, real land cover, real
